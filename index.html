@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pool Practice">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+<title>Pool Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one phone-width column; sticky tab bar; each drill is a panel with a scaled 9ft table diagram and a big-button tally pad */
+:root{
+  --bg:#eef2f4; --surface:#ffffff; --ink:#14212b; --muted:#5a6a75; --line:#d3dce1;
+  --cloth:#1f5f8b; --cloth-edge:#184d72; --rail:#4a3427; --pocket:#0d1114; --on-cloth:rgba(255,255,255,.78);
+  --accent:#b7790f; --accent-ink:#ffffff; --good:#25804f; --bad:#b8443a; --soft:#e3eaee;
+  --cb:#f6f3ea; --ob:#f1c232; --b2:#2b62c9; --b3:#d2452f;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e161b; --surface:#16212a; --ink:#e5edf1; --muted:#93a4ae; --line:#26353f;
+  --cloth:#1c5880; --cloth-edge:#154462; --rail:#33241b; --pocket:#05080a;
+  --accent:#e3a73a; --accent-ink:#16110a; --good:#4cbc80; --bad:#e46a5e; --soft:#1e2b35; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e161b; --surface:#16212a; --ink:#e5edf1; --muted:#93a4ae; --line:#26353f;
+  --cloth:#1c5880; --cloth-edge:#154462; --rail:#33241b; --pocket:#05080a;
+  --accent:#e3a73a; --accent-ink:#16110a; --good:#4cbc80; --bad:#e46a5e; --soft:#1e2b35; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);letter-spacing:.01em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:30px}
+h2{font-size:24px}
+h3{font-size:18px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand small{color:var(--muted);font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:10px;padding:4px}
+.tabs button{border:0;background:transparent;padding:9px 6px;border-radius:7px;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+.timerbar{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 14px}
+.timerbar .t{font-family:var(--display);font-size:26px;font-weight:700;min-width:72px}
+.timerbar .lbl{flex:1;min-width:0;font-size:13px;line-height:1.3}
+.timerbar button{border:0;border-radius:8px;padding:8px 12px;background:var(--bg);color:var(--ink);font-weight:600}
+.timerbar.done{background:var(--accent);color:var(--accent-ink)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.muted{color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.phase{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;padding-block:12px;border-top:1px solid var(--line)}
+.phase:first-of-type{border-top:0;padding-top:0}
+.phase .mins{font-family:var(--display);font-size:28px;font-weight:700;line-height:1;min-width:46px}
+.phase .mins small{display:block;font-family:var(--body);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.phase .body{min-width:0;display:flex;flex-direction:column;gap:6px}
+.phase .pname{font-weight:600}
+.phase .links{display:flex;flex-wrap:wrap;gap:6px}
+.linkbtn{border:0;background:var(--soft);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600}
+.startbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:600;white-space:nowrap}
+
+.drillrow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px}
+.drillrow .meta{min-width:0}
+.drillrow .meta b{display:block}
+.drillrow .meta span{font-size:13px;color:var(--muted)}
+.tag{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:8px}
+
+.back{align-self:flex-start;border:0;background:transparent;color:var(--muted);font-weight:600;padding:0}
+.table-svg{width:100%;height:auto;display:block;max-width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+
+.spec{display:flex;flex-direction:column;gap:10px}
+.spec section{display:flex;flex-direction:column;gap:4px}
+.spec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{font-weight:600;cursor:pointer}
+details ul{margin-top:8px}
+
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pad button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;touch-action:manipulation}
+.pad button .n{font-family:var(--display);font-size:30px;font-weight:700;line-height:1}
+.pad button .l{font-size:13px;font-weight:600;color:var(--muted);text-align:center}
+.pad button.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface))}
+.pad button.ok .n{color:var(--good)}
+.pad button:active{transform:scale(.98)}
+.pad button.wide{grid-column:1/-1}
+.scoreline{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scoreline .big{font-family:var(--display);font-size:36px;font-weight:700;line-height:1}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);flex:1}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:13px;border-radius:10px;padding:10px 12px;background:var(--soft)}
+.note.hint{border-left:4px solid var(--accent)}
+.status{font-size:12px;color:var(--muted)}
+
+.prog{display:flex;flex-direction:column;gap:10px}
+.prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bars{width:100%;height:auto;display:block}
+.misses{display:flex;flex-wrap:wrap;gap:6px}
+.misses span{font-size:12px;background:var(--soft);border-radius:6px;padding:3px 8px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Pool Practice</h1><small>8-ball · 9ft table</small></div>
+    <div class="tabs" role="tablist">
+      <button id="tab-session" role="tab" data-tab="session">Session</button>
+      <button id="tab-drills" role="tab" data-tab="drills">Drills</button>
+      <button id="tab-progress" role="tab" data-tab="progress">Progress</button>
+    </div>
+    <div id="timer" class="timerbar" hidden></div>
+  </header>
+  <main id="main" class="wrap"></main>
+</div>
+
+<script>
+(() => {
+const BR = 0.09; // ball radius in diamonds on a 9ft table (2.25in ball, 12.5in per diamond)
+const POCKET = [8,4]; // bottom-right corner pocket, foot end on the right
+
+const DRILLS = [
+  { id:"stop", name:"Stop-shot ladder", phase:"warm", focus:"Is your stroke delivering the cue straight?",
+    rungs:[ {label:"1 diamond", cb:[6,3]}, {label:"2 diamonds", cb:[5,2.5]}, {label:"3 diamonds", cb:[4,2]}, {label:"4 diamonds", cb:[3,1.5]} ],
+    ob:[7,3.5], reps:5,
+    setup:["Object ball on the line from the bottom-right corner pocket to the centre spot, one diamond out from the pocket.",
+           "Cue ball on the same line. Start 1 diamond behind the object ball; the 3-diamond rung sits on the centre spot."],
+    execution:["Stop shot: hit below centre so the cue ball is still sliding, with no spin, when it reaches the object ball.",
+               "The further back the rung, the lower you hit (friction turns slide into roll over distance).",
+               "5 shots per rung. Move back a rung after 4 out of 5."],
+    success:"The cue ball stops within one ball-width of the contact point, with no sideways drift.",
+    failures:["Drift sideways: the hit was not full. Either the aim was off, or side spin crept in and squirt pushed the cue ball off line.",
+              "Rolls forward: not enough low for the distance, or too soft, so the cue ball reached natural roll before contact.",
+              "Comes back: too low. Raise your tip half a tip."],
+    outcomes:[ {k:"stop",l:"Stopped dead",pts:1}, {k:"dl",l:"Drifted left",pts:0}, {k:"dr",l:"Drifted right",pts:0}, {k:"roll",l:"Rolled on",pts:0}, {k:"back",l:"Drew back",pts:0,wide:true} ],
+    hints:{ dl:"Drifting left means the cue ball met the object ball left of full. Check your aim first. If the aim looks right, you're adding right-hand side by accident: on a maple shaft, right side squirts the cue ball left.",
+            dr:"Drifting right means the cue ball met the object ball right of full. Check your aim, then look for left-hand side creeping in (it squirts the cue ball right).",
+            roll:"Rolling on means the cue ball had forward roll at contact. Hit lower, or slightly firmer, for this distance.",
+            back:"Drawing back means you hit lower than you needed. Raise the tip half a tip and keep the same pace." } },
+
+  { id:"long", name:"Long straight-in ladder", phase:"skill", focus:"Your problem shot: long, nearly straight pots.",
+    rungs:[ {label:"Centre spot", cb:[4,2]}, {label:"5 diamonds", cb:[3,1.5]}, {label:"Head string", cb:[2,1]} ],
+    ob:[6,3], reps:10,
+    setup:["Object ball on the corner-to-centre-spot line, two diamonds out from the bottom-right corner pocket.",
+           "Cue ball further back on the same line: the centre spot, then halfway to the head string, then on the head string."],
+    execution:["Full pre-shot routine on every ball. Aim standing up, then drop into the stance along that line.",
+               "Pot with a soft stop or stun-follow. Keep the pace medium; you're testing the line, not power.",
+               "Freeze on the finish. The cue tip should end on the line you aimed, near the cloth.",
+               "Before your next shot, log which side of the pocket each miss went to."],
+    success:"7 out of 10 on a rung before moving back.",
+    failures:["Head lifting before contact. Stay down until the object ball drops.",
+              "Grip tightening on the final stroke steers the tip sideways. Keep a relaxed cradle.",
+              "Chin not over the cue. With a dominant right eye, your chin usually sits slightly left of the cue so that eye is over it.",
+              "Accidental side spin: even a few millimetres off centre squirts the cue ball off line on a maple shaft over this distance."],
+    outcomes:[ {k:"made",l:"Made",pts:1,wide:true}, {k:"ml",l:"Missed left",pts:0}, {k:"mr",l:"Missed right",pts:0} ],
+    hints:{ ml:"The object ball went left of the pocket, so the cue ball hit it right of full. Usual causes: the stroke crossing your body left to right, or left-hand side squirting the cue ball right. Freeze on the finish and see where the tip ends.",
+            mr:"The object ball went right of the pocket, so the cue ball hit it left of full. Usual causes: the stroke swinging out right to left, or right-hand side squirting the cue ball left. Freeze on the finish and see where the tip ends." } },
+
+  { id:"rail", name:"Frozen-rail ladder", phase:"skill", focus:"Your problem shot: balls on the rail.",
+    rungs:[ {label:"1 diamond out", ob:[7,4-BR], cb:[5,3]}, {label:"2 diamonds out", ob:[6,4-BR], cb:[4,3]}, {label:"3 diamonds out", ob:[5,4-BR], cb:[3,3]} ],
+    reps:10,
+    setup:["Object ball frozen to the bottom long rail: 1, then 2, then 3 diamonds from the bottom-right corner pocket.",
+           "Cue ball one diamond off the same rail, two diamonds behind the object ball."],
+    execution:["Aim so the cue ball touches the cushion and the object ball at the same moment.",
+               "Pace: medium-soft, enough to reach the pocket with about a diamond of roll to spare.",
+               "Centre ball, no side spin. Side spin adds squirt and throw you don't need here."],
+    success:"7 out of 10 on a rung before moving out.",
+    failures:["Too much pace: the ball rattles in the jaws instead of dropping.",
+              "Too much of the hit goes into the cushion, so the object ball bounces off the rail.",
+              "Using side to 'help it along' on a maple shaft. Leave the side out until the plain shot is reliable."],
+    outcomes:[ {k:"made",l:"Made",pts:1,wide:true}, {k:"jaws",l:"Rattled in jaws",pts:0}, {k:"off",l:"Came off the rail",pts:0}, {k:"other",l:"Other miss",pts:0,wide:true} ],
+    hints:{ jaws:"Rattling in the jaws means too much pace. A ball travelling along the rail meets the pocket's far point, and speed shrinks the pocket. Play it to only just reach the pocket.",
+            off:"Coming off the rail means too much of the hit drove the object ball into the cushion and it rebounded. Aim to touch cushion and ball together, at a softer pace." } },
+
+  { id:"near", name:"Near-rail cut", phase:"skill", focus:"Balls just off the rail, where the pocket is effectively smaller.",
+    rungs:[ {label:"From centre spot", ob:[6,4-BR-2*BR-0.02], cb:[4,2]}, {label:"From head spot", ob:[6,4-BR-2*BR-0.02], cb:[2,2]} ],
+    reps:10,
+    setup:["Object ball one ball-width off the bottom long rail, two diamonds from the bottom-right corner pocket.",
+           "Cue ball on the centre spot (about a 35° cut). Second rung: head spot."],
+    execution:["Pick the contact point on the object ball before you get down, then commit.",
+               "Medium-soft pace. Slow cuts throw the object ball slightly toward the cue ball's path, which here is toward the rail, so aim a fraction thinner.",
+               "Centre ball, no side spin."],
+    success:"7 out of 10 on a rung.",
+    failures:["Hitting the long rail before the pocket: undercut (too full), often made worse by throw at slow pace.",
+              "Missing wide of the pocket: overcut (too thin).",
+              "Too firm: a ball arriving along the rail at pace bounces off the far pocket point."],
+    outcomes:[ {k:"made",l:"Made",pts:1,wide:true}, {k:"thick",l:"Hit rail first (too full)",pts:0}, {k:"thin",l:"Missed wide (too thin)",pts:0} ],
+    hints:{ thick:"Hitting the rail first means you undercut it. That's the most common cut miss, and slow-speed throw adds to it. Aim a touch thinner.",
+            thin:"Missing wide means you overcut it. Aim a touch fuller and keep the pace the same each time, so the throw stays the same too." } },
+
+  { id:"three", name:"Three-ball run", phase:"position", focus:"Position play: angle, side of the ball, speed.",
+    rungs:[], random:true, reps:5,
+    setup:["Tap Shuffle for a layout, or roll three balls by hand into the foot half of the table.",
+           "Ball in hand anywhere for the first shot."],
+    execution:["Before shooting, plan all three: which ball, which pocket, and which side of the next ball you need.",
+               "Leave an angle on the next ball. A dead straight leave gives you no way to move the cue ball.",
+               "Play along the line of the next shot, not across it, so a little too much or too little speed still leaves a shot.",
+               "5 racks. Log how many balls you ran each time."],
+    success:"Run all three balls in 3 out of 5 racks.",
+    failures:["Getting dead straight on the next ball, then forcing a draw or follow you don't trust.",
+              "Ending on the wrong side of the next ball, which forces a cut toward the rail.",
+              "Crossing the line of the next shot at speed, so any speed error leaves no shot."],
+    outcomes:[ {k:"r3",l:"Ran all 3",pts:1,wide:true}, {k:"r2",l:"Ran 2",pts:2/3}, {k:"r1",l:"Ran 1",pts:1/3}, {k:"r0",l:"Ran 0",pts:0,wide:true} ],
+    hints:{ r1:"Most runs end after the first ball. Spend longer on the first shot: choose the ball and the cue ball's finishing spot together.",
+            r0:"Missing the first ball with ball in hand means the shot setup was rushed. Give yourself an easy angle, not a straight-in." } },
+
+  { id:"test", name:"Ten from the head string", phase:"test", focus:"Benchmark. Same shot every session, so the score is comparable.",
+    rungs:[ {label:"10 shots", cb:[2,1]} ], ob:[6,3], reps:10,
+    setup:["Object ball two diamonds out from the bottom-right corner pocket, on the line to the centre spot.",
+           "Cue ball on the head string, on the same line. That's a 4-diamond (about 50 in) straight-in."],
+    execution:["Ten shots, full routine every time, stop shot or soft follow.",
+               "No practice shots first. The test is the first ten you hit.",
+               "Log every miss direction, then tap Save set."],
+    success:"Your score out of 10. Track the trend, not single sessions.",
+    failures:["Rushing the last few shots. Every shot gets the same routine.",
+              "Changing technique mid-test. Save the experiments for Phase 2."],
+    outcomes:[ {k:"made",l:"Made",pts:1,wide:true}, {k:"ml",l:"Missed left",pts:0}, {k:"mr",l:"Missed right",pts:0} ],
+    hints:null }
+];
+DRILLS.find(d=>d.id==="test").hints = DRILLS.find(d=>d.id==="long").hints;
+const byId = Object.fromEntries(DRILLS.map(d=>[d.id,d]));
+
+const PHASES = [
+  {k:"warm", name:"Warm-up and stroke check", pct:.15},
+  {k:"skill", name:"Problem shots: long straight-ins and rail balls", pct:.40},
+  {k:"position", name:"Position play", pct:.30},
+  {k:"test", name:"Benchmark", pct:.15}
+];
+
+/* ---------- storage helpers (per-device conveniences only) ---------- */
+const LS = {
+  get(k,f){ try{ const v=localStorage.getItem("pp:"+k); return v==null?f:JSON.parse(v);}catch{ return f; } },
+  set(k,v){ try{ localStorage.setItem("pp:"+k, JSON.stringify(v)); }catch{} }
+};
+
+const state = {
+  tab: LS.get("tab","session"),
+  minutes: LS.get("minutes",60),
+  drill: null,
+  rung: {},
+  tally: LS.get("tally",{}),   // drillId -> {counts:{}, log:[]}
+  layout: null,
+  sets: [], dbStatus: "loading", localSets: LS.get("localSets",[]),
+  lastHint: null, saveMsg: null,
+  timer: null // {phaseIdx, endsAt, remaining, running}
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+
+/* ---------- table diagram ---------- */
+function tableSVG(d, rungIdx){
+  const S=40, R=16, W=8*S+2*R, H=4*S+2*R;
+  const px=x=>R+x*S, py=y=>R+y*S, br=Math.max(BR*S,4.2);
+  let g = `<svg class="table-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Table diagram for ${esc(d.name)}">`;
+  g += `<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="var(--rail)"/>`;
+  g += `<rect x="${R}" y="${R}" width="${8*S}" height="${4*S}" fill="var(--cloth)" stroke="var(--cloth-edge)" stroke-width="2"/>`;
+  g += `<rect x="${R}" y="${R}" width="${2*S}" height="${4*S}" fill="var(--on-cloth)" opacity=".06"/>`;
+  g += `<line x1="${px(2)}" y1="${R}" x2="${px(2)}" y2="${py(4)}" stroke="var(--on-cloth)" stroke-opacity=".25" stroke-width="1"/>`;
+  [[2,2],[4,2],[6,2]].forEach(([x,y])=>{ g+=`<circle cx="${px(x)}" cy="${py(y)}" r="1.6" fill="var(--on-cloth)" opacity=".6"/>`; });
+  for(let x=1;x<8;x++){ if(x===4) continue; g+=`<circle cx="${px(x)}" cy="${R/2}" r="1.8" fill="var(--accent)"/><circle cx="${px(x)}" cy="${H-R/2}" r="1.8" fill="var(--accent)"/>`; }
+  for(let y=1;y<4;y++){ g+=`<circle cx="${R/2}" cy="${py(y)}" r="1.8" fill="var(--accent)"/><circle cx="${W-R/2}" cy="${py(y)}" r="1.8" fill="var(--accent)"/>`; }
+  [[R,R],[W-R,R],[R,H-R],[W-R,H-R]].forEach(([x,y])=>{ g+=`<circle cx="${x}" cy="${y}" r="9.5" fill="var(--pocket)"/>`; });
+  g+=`<circle cx="${px(4)}" cy="${R-3}" r="8.5" fill="var(--pocket)"/><circle cx="${px(4)}" cy="${H-R+3}" r="8.5" fill="var(--pocket)"/>`;
+  const ball=(x,y,fill,label,ghost)=> ghost
+    ? `<circle cx="${px(x)}" cy="${py(y)}" r="${br}" fill="none" stroke="var(--on-cloth)" stroke-opacity=".55" stroke-dasharray="2 2"/>`+(label?`<text x="${px(x)}" y="${py(y)-br-3}" font-size="8" text-anchor="middle" fill="var(--on-cloth)" font-family="Inter,sans-serif">${label}</text>`:"")
+    : `<circle cx="${px(x)}" cy="${py(y)}" r="${br}" fill="${fill}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>`+(label?`<text x="${px(x)}" y="${py(y)+2.6}" font-size="7" font-weight="700" text-anchor="middle" fill="#14212b" font-family="Inter,sans-serif">${label}</text>`:"");
+
+  if(d.random){
+    const lay = state.layout || (state.layout = shuffleLayout());
+    const cols=["var(--ob)","var(--b2)","var(--b3)"];
+    lay.forEach((p,i)=>{ g+= ball(p[0],p[1],cols[i], i===0?"1":"", false); if(i>0) g+=`<text x="${px(p[0])}" y="${py(p[1])+2.6}" font-size="7" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">${i+1}</text>`; });
+    g+=`<text x="${px(1)}" y="${py(2)}" font-size="9" text-anchor="middle" fill="var(--on-cloth)" font-family="Inter,sans-serif">ball in hand</text>`;
+  } else {
+    const rungs=d.rungs, ri=Math.min(rungIdx,rungs.length-1);
+    rungs.forEach((r,i)=>{ if(i===ri) return; const ob=r.ob||d.ob; if(r.ob) g+=ball(ob[0],ob[1],"",null,true); g+=ball(r.cb[0],r.cb[1],"",String(i+1),true); });
+    const r=rungs[ri], ob=r.ob||d.ob, cb=r.cb;
+    g+=`<line x1="${px(cb[0])}" y1="${py(cb[1])}" x2="${px(ob[0])}" y2="${py(ob[1])}" stroke="var(--cb)" stroke-opacity=".7" stroke-width="1" stroke-dasharray="3 3"/>`;
+    g+=`<line x1="${px(ob[0])}" y1="${py(ob[1])}" x2="${px(POCKET[0])}" y2="${py(POCKET[1])}" stroke="var(--ob)" stroke-opacity=".85" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    g+=ball(ob[0],ob[1],"var(--ob)","",false);
+    g+=ball(cb[0],cb[1],"var(--cb)","",false);
+  }
+  return g+`</svg>`;
+}
+function shuffleLayout(){
+  const pockets=[[0,0],[4,0],[8,0],[0,4],[4,4],[8,4]], pts=[];
+  let guard=0;
+  while(pts.length<3 && guard++<500){
+    const p=[+(3+Math.random()*4.6).toFixed(2), +(0.3+Math.random()*3.4).toFixed(2)];
+    if(pockets.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<0.7)) continue;
+    if(pts.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<0.45)) continue;
+    pts.push(p);
+  }
+  return pts;
+}
+
+/* ---------- tally ---------- */
+function tallyFor(id){ return state.tally[id] || (state.tally[id] = {counts:{}, log:[]}); }
+function score(d, t){
+  const shots = t.log.length; if(!shots) return {shots:0, pts:0, pct:0};
+  const pts = t.log.reduce((s,k)=> s + (d.outcomes.find(o=>o.k===k)?.pts||0), 0);
+  return {shots, pts, pct: pts/shots};
+}
+function topMiss(d, counts){
+  let best=null, n=0;
+  d.outcomes.forEach(o=>{ if(o.pts<1 && (counts[o.k]||0)>n){ n=counts[o.k]; best=o.k; } });
+  return best && d.hints && d.hints[best] ? {k:best, n, text:d.hints[best]} : null;
+}
+
+/* ---------- db ---------- */
+let db = null;
+async function initDb(){
+  let t = setTimeout(()=>{ if(state.dbStatus==="loading"){ state.dbStatus="slow"; renderStatus(); } }, 10000);
+  try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch { db = null; }
+  if(!db){ clearTimeout(t); state.dbStatus="off"; render(); return; }
+  db.collection("sets").orderBy("at","asc").onSnapshot(snap=>{
+    state.sets = snap.docs.map(doc=>({id:doc.id, ...doc.data()}));
+    if(!snap.metadata.fromCache){ clearTimeout(t); state.dbStatus="ok"; }
+    if(state.tab==="progress") render(); else renderStatus();
+  }, err=>{ clearTimeout(t); state.dbStatus = err && err.code==="revoked" ? "off" : "error"; render(); });
+}
+function allSets(){ return state.dbStatus==="off" ? state.localSets : state.sets; }
+
+async function saveSet(d){
+  const t = tallyFor(d.id); const sc = score(d,t);
+  if(!sc.shots) return;
+  const rung = d.random ? "Random layout" : d.rungs[Math.min(state.rung[d.id]||0, d.rungs.length-1)].label;
+  const row = { drill:d.id, rung, at:new Date().toISOString(), shots:sc.shots, score:Math.round(sc.pct*1000)/1000, counts:{...t.counts} };
+  const hint = topMiss(d, t.counts);
+  state.saveMsg = "Saving…"; render();
+  try{
+    if(db){ await db.collection("sets").add(row); state.saveMsg = "Set saved."; }
+    else { state.localSets.push(row); LS.set("localSets", state.localSets); state.saveMsg = "Set saved on this phone."; }
+    state.tally[d.id] = {counts:{}, log:[]}; LS.set("tally", state.tally);
+    state.lastHint = hint ? {drill:d.id, ...hint} : null;
+  }catch(e){
+    state.saveMsg = e && e.code==="invalid_argument" ? "Couldn't save: this view doesn't have permission to save sets. Open the page as its owner." :
+                    e && e.code==="quota_exceeded" ? "Couldn't save: storage is full." : "Couldn't save. Check your connection and tap Save set again.";
+  }
+  render();
+}
+
+/* ---------- timer ---------- */
+let wake=null, tick=null;
+function phaseMinutes(total){
+  const m = PHASES.map(p=>Math.round(total*p.pct)); m[3] += total - m.reduce((a,b)=>a+b,0); return m;
+}
+async function startPhase(i){
+  const mins = phaseMinutes(state.minutes)[i];
+  state.timer = {phaseIdx:i, remaining:mins*60, endsAt:Date.now()+mins*60000, running:true, done:false};
+  try{ wake = await navigator.wakeLock?.request("screen"); }catch{ wake=null; }
+  runTick(); renderTimer();
+}
+function runTick(){
+  clearInterval(tick);
+  tick = setInterval(()=>{
+    const t=state.timer; if(!t||!t.running) return;
+    t.remaining = Math.max(0, Math.round((t.endsAt-Date.now())/1000));
+    if(t.remaining===0){ t.running=false; t.done=true; clearInterval(tick); try{ navigator.vibrate?.([200,100,200]); }catch{} }
+    renderTimer();
+  }, 500);
+}
+function renderTimer(){
+  const el=$("#timer"), t=state.timer;
+  if(!t){ el.hidden=true; return; }
+  el.hidden=false; el.classList.toggle("done", t.done);
+  const mm=String(Math.floor(t.remaining/60)).padStart(2,"0"), ss=String(t.remaining%60).padStart(2,"0");
+  const p=PHASES[t.phaseIdx], next=PHASES[t.phaseIdx+1];
+  el.innerHTML = `<span class="t num">${mm}:${ss}</span><span class="lbl">${t.done ? (next ? `Time's up. Next: Phase ${t.phaseIdx+2}, ${esc(next.name.toLowerCase())}.` : "Session complete. Save your benchmark set.") : `Phase ${t.phaseIdx+1}: ${esc(p.name)}`}</span>`+
+    (t.done ? (next?`<button id="tnext">Start next</button>`:"") : `<button id="tpause">${t.running?"Pause":"Resume"}</button>`)+`<button id="tstop" aria-label="Stop timer">✕</button>`;
+  $("#tpause")?.addEventListener("click",()=>{ if(t.running){ t.running=false; } else { t.endsAt=Date.now()+t.remaining*1000; t.running=true; runTick(); } renderTimer(); });
+  $("#tnext")?.addEventListener("click",()=>startPhase(t.phaseIdx+1));
+  $("#tstop").addEventListener("click",()=>{ clearInterval(tick); state.timer=null; try{ wake?.release(); }catch{} renderTimer(); });
+}
+
+/* ---------- views ---------- */
+function viewSession(){
+  const mins = phaseMinutes(state.minutes);
+  let h = `<div class="panel"><div class="scoreline"><h2>Today's session</h2></div>
+    <div class="seg" role="group" aria-label="Session length">${[30,60,90].map(m=>`<button class="chip" data-min="${m}" aria-pressed="${state.minutes===m}">${m} min</button>`).join("")}</div>
+    <p class="muted">Built around your misses on long straight-ins and balls on the rail. Start each phase's timer when you begin it.</p></div>
+    <div class="panel">`;
+  PHASES.forEach((p,i)=>{
+    const ds = DRILLS.filter(d=>d.phase===p.k);
+    h += `<div class="phase"><div class="mins num">${mins[i]}<small>min</small></div>
+      <div class="body"><span class="tag">Phase ${i+1}</span><span class="pname">${esc(p.name)}</span>
+      <div class="links">${ds.map(d=>`<button class="linkbtn" data-open="${d.id}">${esc(d.name)}</button>`).join("")}</div></div>
+      <button class="startbtn" data-phase="${i}">Start</button></div>`;
+  });
+  h += `</div>`;
+  return h;
+}
+function viewDrills(){
+  const tags={warm:"Warm-up",skill:"Problem shots",position:"Position",test:"Benchmark"};
+  return `<div class="list">${DRILLS.map(d=>`<button class="drillrow" data-open="${d.id}"><span class="meta"><b>${esc(d.name)}</b><span>${esc(d.focus)}</span></span><span class="tag">${tags[d.phase]}</span></button>`).join("")}</div>`;
+}
+function viewDrill(d){
+  const t = tallyFor(d.id), sc = score(d,t), ri = Math.min(state.rung[d.id]||0, Math.max(d.rungs.length-1,0));
+  const hint = state.lastHint && state.lastHint.drill===d.id ? state.lastHint : null;
+  const target = d.reps;
+  let h = `<button class="back" data-back>← All drills</button>
+  <div class="panel"><div><span class="tag">${esc(PHASES.find(p=>p.k===d.phase).name)}</span><h2>${esc(d.name)}</h2></div>
+    <p class="muted">${esc(d.focus)}</p>
+    ${tableSVG(d, ri)}
+    <div class="legend"><span><i style="background:var(--cb)"></i>Cue ball</span><span><i style="background:var(--ob)"></i>Object ball</span>${d.random?"":`<span><i style="background:transparent;border-style:dashed"></i>Other rungs</span>`}<span>Pocket: bottom right</span></div>
+    ${d.random ? `<div class="actions"><button class="btn" id="shuffle">Shuffle layout</button></div>` :
+      d.rungs.length>1 ? `<div class="seg" role="group" aria-label="Rung">${d.rungs.map((r,i)=>`<button class="chip" data-rung="${i}" aria-pressed="${i===ri}">${i+1}. ${esc(r.label)}</button>`).join("")}</div>` : ""}
+    <div class="spec">
+      <section><h3>Setup</h3><ul>${d.setup.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></section>
+      <section><h3>Success</h3><p>${esc(d.success)}</p></section>
+      <details><summary>Execution</summary><ul>${d.execution.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></details>
+      <details><summary>Common failure modes</summary><ul>${d.failures.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></details>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="scoreline"><h3>Tally</h3><span class="big num">${d.random ? `${t.log.length}/${target} racks` : `${t.counts[d.outcomes[0].k]||0}/${sc.shots}`}</span></div>
+    <div class="pad">${d.outcomes.map(o=>`<button class="${o.pts===1?"ok":""} ${o.wide?"wide":""}" data-hit="${o.k}"><span class="n num">${t.counts[o.k]||0}</span><span class="l">${esc(o.l)}</span></button>`).join("")}</div>
+    <p class="status">${d.random?`Target: ${target} racks.`:`Target: ${target} shots per rung.`} ${sc.shots?`Score ${Math.round(sc.pct*100)}%.`:""}</p>
+    <div class="actions"><button class="btn" id="undo" ${t.log.length?"":"disabled"}>Undo</button><button class="btn" id="clear" ${t.log.length?"":"disabled"}>Clear</button><button class="btn primary" id="save" ${t.log.length?"":"disabled"}>Save set</button></div>
+    ${state.saveMsg?`<p class="status" role="status">${esc(state.saveMsg)}</p>`:""}
+    ${hint?`<div class="note hint"><b>Most common miss last set: ${esc(d.outcomes.find(o=>o.k===hint.k).l.toLowerCase())} (${hint.n}).</b><br>${esc(hint.text)}</div>`:""}
+  </div>`;
+  return h;
+}
+function viewProgress(){
+  const sets = allSets();
+  const status = {loading:"Loading your saved sets…", slow:"Can't reach your saved sets yet. They'll appear when the connection returns.", error:"Couldn't load saved sets. Reopen the page to try again.", off:"Scores are saved on this phone. Tap Copy scores and paste them to your coach to get your next session.", ok:""}[state.dbStatus];
+  if(!sets.length) return `${status?`<p class="status">${esc(status)}</p>`:""}<div class="panel"><h2>No sets saved yet</h2><p class="muted">Open a drill, tap the result of each shot, then tap <b>Save set</b>. Your scores and miss directions build up here, session by session.</p><div class="actions"><button class="btn primary" data-tabgo="drills">Go to drills</button></div></div>`;
+  let h = status?`<p class="status">${esc(status)}</p>`:"";
+  DRILLS.forEach(d=>{
+    const ds = sets.filter(s=>s.drill===d.id);
+    if(!ds.length) return;
+    const last = ds.slice(-10), avg = last.reduce((a,s)=>a+(+s.score||0),0)/last.length;
+    const totals = {}; ds.slice(-5).forEach(s=>Object.entries(s.counts||{}).forEach(([k,v])=>{ totals[k]=(totals[k]||0)+(+v||0); }));
+    const hint = topMiss(d, totals);
+    const lastSet = ds[ds.length-1];
+    h += `<div class="panel prog"><div class="row"><h2>${esc(d.name)}</h2><span class="tag">${ds.length} set${ds.length>1?"s":""}</span></div>
+      <div class="row"><span class="muted">Last set (${esc(lastSet.rung||"")}, ${esc(new Date(lastSet.at).toLocaleDateString(undefined,{day:"numeric",month:"short"}))})</span><b class="num">${Math.round((+lastSet.score||0)*100)}%</b></div>
+      <div class="row"><span class="muted">Average, last ${last.length}</span><b class="num">${Math.round(avg*100)}%</b></div>
+      ${bars(last)}
+      <div class="misses">${d.outcomes.filter(o=>totals[o.k]).map(o=>`<span>${esc(o.l)}: <b class="num">${totals[o.k]}</b></span>`).join("")}</div>
+      ${hint?`<div class="note hint">${esc(hint.text)}</div>`:""}</div>`;
+  });
+  h += `<div class="panel"><h2>Send to your coach</h2><p class="muted">Copies every saved set as text, ready to paste into a chat.</p>
+    <div class="actions"><button class="btn primary" id="copyscores">Copy scores</button></div>
+    ${state.copyMsg?`<p class="status" role="status">${esc(state.copyMsg)}</p>`:""}
+    <textarea id="copybox" readonly rows="6" hidden style="width:100%;font:12px/1.4 ui-monospace,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea></div>`;
+  return h;
+}
+function scoresText(){
+  const lines = ["Pool Practice scores"];
+  allSets().forEach(s=>{
+    const d = byId[s.drill]; if(!d) return;
+    const made = d.outcomes.filter(o=>o.pts===1).reduce((a,o)=>a+(+(s.counts||{})[o.k]||0),0);
+    const misses = d.outcomes.filter(o=>o.pts<1 && (s.counts||{})[o.k]).map(o=>`${o.l} ${s.counts[o.k]}`).join(", ");
+    lines.push(`${String(s.at).slice(0,10)} | ${d.name} (${s.rung||""}) | ${made}/${s.shots} = ${Math.round((+s.score||0)*100)}%${misses?` | ${misses}`:""}`);
+  });
+  return lines.join("\n");
+}
+async function copyScores(){
+  const text = scoresText();
+  try{ await navigator.clipboard.writeText(text); state.copyMsg="Copied. Paste it into your chat with your coach."; render(); }
+  catch{ state.copyMsg="Couldn't copy automatically. The text is selected below: tap Copy."; render(); const box=$("#copybox"); box.hidden=false; box.value=text; box.focus(); box.select(); }
+}
+function bars(sets){
+  const W=320,H=90,pad=18,n=Math.max(sets.length,1),bw=(W-pad-8)/10;
+  let g=`<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores of the last ${sets.length} sets">`;
+  [0,50,100].forEach(v=>{ const y=8+(H-22)*(1-v/100); g+=`<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${pad-4}" y="${y+3}" font-size="9" text-anchor="end" fill="var(--muted)" font-family="Inter,sans-serif">${v}</text>`; });
+  sets.forEach((s,i)=>{ const v=Math.max(0,Math.min(1,+s.score||0)), h=(H-22)*v, x=pad+6+i*bw, y=8+(H-22)-h;
+    g+=`<rect x="${x}" y="${y}" width="${bw-6}" height="${Math.max(h,1)}" rx="2" fill="${i===sets.length-1?"var(--accent)":"var(--muted)"}" opacity="${i===sets.length-1?1:.45}"/>`; });
+  g+=`<text x="${W}" y="${H-2}" font-size="9" text-anchor="end" fill="var(--muted)" font-family="Inter,sans-serif">oldest → newest</text>`;
+  return g+`</svg>`;
+}
+
+function renderStatus(){ if(state.tab==="progress") render(); }
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.tab===state.tab)));
+  const main=$("#main");
+  if(state.tab==="session") main.innerHTML=viewSession();
+  else if(state.tab==="drills") main.innerHTML = state.drill ? viewDrill(byId[state.drill]) : viewDrills();
+  else main.innerHTML=viewProgress();
+}
+
+/* ---------- events ---------- */
+document.querySelector(".tabs").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-tab]"); if(!b) return;
+  if(b.dataset.tab==="drills" && state.tab==="drills") state.drill=null;
+  state.tab=b.dataset.tab; LS.set("tab",state.tab); state.saveMsg=null; render(); window.scrollTo(0,0);
+});
+$("#main").addEventListener("click",e=>{
+  const el=e.target.closest("button"); if(!el) return;
+  if(el.dataset.min){ state.minutes=+el.dataset.min; LS.set("minutes",state.minutes); render(); return; }
+  if(el.dataset.phase){ startPhase(+el.dataset.phase); return; }
+  if(el.dataset.open){ state.tab="drills"; state.drill=el.dataset.open; state.saveMsg=null; state.lastHint=null; render(); window.scrollTo(0,0); return; }
+  if(el.id==="copyscores"){ copyScores(); return; }
+  if(el.dataset.tabgo){ state.tab=el.dataset.tabgo; state.drill=null; render(); return; }
+  if(el.hasAttribute("data-back")){ state.drill=null; render(); return; }
+  if(el.dataset.rung){ state.rung[state.drill]=+el.dataset.rung; render(); return; }
+  const d = state.drill && byId[state.drill]; if(!d) return;
+  if(el.dataset.hit){ const t=tallyFor(d.id); t.log.push(el.dataset.hit); t.counts[el.dataset.hit]=(t.counts[el.dataset.hit]||0)+1; LS.set("tally",state.tally); state.saveMsg=null; state.lastHint=null; render(); return; }
+  if(el.id==="undo"){ const t=tallyFor(d.id); const k=t.log.pop(); if(k){ t.counts[k]--; if(!t.counts[k]) delete t.counts[k]; } LS.set("tally",state.tally); render(); return; }
+  if(el.id==="clear"){ state.tally[d.id]={counts:{},log:[]}; LS.set("tally",state.tally); render(); return; }
+  if(el.id==="save"){ saveSet(d); return; }
+  if(el.id==="shuffle"){ state.layout=shuffleLayout(); render(); return; }
+});
+document.addEventListener("visibilitychange", async ()=>{ if(document.visibilityState==="visible" && state.timer && state.timer.running){ try{ wake = await navigator.wakeLock?.request("screen"); }catch{} } });
+
+if(!["session","drills","progress"].includes(state.tab)) state.tab="session";
+if(![30,60,90].includes(state.minutes)) state.minutes=60;
+render();
+initDb();
+})();
+</script>
+</body>
+</html>
