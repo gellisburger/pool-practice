@@ -82,6 +82,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .drillrow .meta{min-width:0}
 .drillrow .meta b{display:block}
 .drillrow .meta span{font-size:13px;color:var(--muted)}
+.drillrow .side{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .tag{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .list{display:flex;flex-direction:column;gap:8px}
 
@@ -89,6 +90,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .table-svg{width:100%;height:auto;display:block;max-width:100%}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.source{font-size:12px;color:var(--muted);font-style:italic}
 
 .spec{display:flex;flex-direction:column;gap:10px}
 .spec section{display:flex;flex-direction:column;gap:4px}
@@ -97,6 +99,9 @@ details{border-top:1px solid var(--line);padding-top:10px}
 summary{font-weight:600;cursor:pointer}
 details ul{margin-top:8px}
 
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:10px;padding:4px}
+.mode button{border:0;background:transparent;padding:8px 6px;border-radius:7px;font-weight:600;color:var(--muted)}
+.mode button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .pad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pad button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;touch-action:manipulation}
 .pad button .n{font-family:var(--display);font-size:30px;font-weight:700;line-height:1}
@@ -104,6 +109,7 @@ details ul{margin-top:8px}
 .pad button.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface))}
 .pad button.ok .n{color:var(--good)}
 .pad button:active{transform:scale(.98)}
+.pad button:disabled{opacity:.4;cursor:default}
 .pad button.wide{grid-column:1/-1}
 .scoreline{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .scoreline .big{font-family:var(--display);font-size:36px;font-weight:700;line-height:1}
@@ -113,19 +119,46 @@ details ul{margin-top:8px}
 .btn:disabled{opacity:.45;cursor:default}
 .note{font-size:13px;border-radius:10px;padding:10px 12px;background:var(--soft)}
 .note.hint{border-left:4px solid var(--accent)}
+.note.pass{border-left:4px solid var(--good)}
 .status{font-size:12px;color:var(--muted)}
+
+.vol{display:flex;flex-direction:column;gap:4px}
+.vol .row{display:flex;justify-content:space-between;font-size:13px;gap:8px}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+.tier{display:flex;flex-direction:column;gap:10px}
+.tier .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tier .head b{font-family:var(--display);font-size:28px;line-height:1}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.ladder span{font-size:11px;font-weight:600;text-align:center;padding:6px 2px;border-radius:6px;background:var(--soft);color:var(--muted)}
+.ladder span.on{background:var(--ink);color:var(--bg)}
+.ladder span.done{background:color-mix(in srgb,var(--good) 18%,var(--surface));color:var(--good)}
+.test{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding-block:10px;border-top:1px solid var(--line)}
+.test:first-of-type{border-top:0}
+.test .tn{font-weight:600;min-width:0}
+.test .ts{font-size:12px;color:var(--muted);grid-column:1}
+.ticks{display:flex;gap:4px;grid-row:1/3;grid-column:2;align-items:center}
+.ticks i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.ticks i.p{background:var(--good);border-color:var(--good)}
+.ticks i.f{background:var(--soft);border-color:var(--bad)}
+.markedit{display:flex;align-items:center;gap:6px;font-size:13px}
+.markedit button{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:30px;height:30px;font-weight:700}
 
 .prog{display:flex;flex-direction:column;gap:10px}
 .prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .bars{width:100%;height:auto;display:block}
 .misses{display:flex;flex-wrap:wrap;gap:6px}
 .misses span{font-size:12px;background:var(--soft);border-radius:6px;padding:3px 8px}
+.summary dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}
+.summary dt{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.summary dd{margin:0;min-width:0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1>Pool Practice</h1><small>8-ball · 9ft table · v0.1</small></div>
+    <div class="brand"><h1>Pool Practice</h1><small>8-ball · 9ft table · v0.2</small></div>
     <div class="tabs" role="tablist">
       <button id="tab-session" role="tab" data-tab="session">Session</button>
       <button id="tab-drills" role="tab" data-tab="drills">Drills</button>
@@ -140,11 +173,21 @@ details ul{margin-top:8px}
 (() => {
 const BR = 0.09; // ball radius in diamonds on a 9ft table (2.25in ball, 12.5in per diamond)
 const POCKET = [8,4]; // bottom-right corner pocket, foot end on the right
+const SRC_SQUIRT = "Principle: squirt (cue ball deflection from side spin). Dr. Dave Alciatore, The Illustrated Principles of Pool and Billiards.";
+const SRC_THROW = "Principle: cut-induced throw. Dr. Dave Alciatore, The Illustrated Principles of Pool and Billiards.";
+
+const TIERS = [
+  {n:1, name:"Mechanical & optical", focus:"Straight delivery, pre-shot routine, speed control, centre-ball stun, follow and draw."},
+  {n:2, name:"Cue ball control", focus:"Tangent line, 30° rule, draw angles, throw and squirt compensation."},
+  {n:3, name:"Pattern architecture", focus:"Key balls, correct side of the next ball, clusters, playing along the line."},
+  {n:4, name:"Strategy & defence", focus:"Percentage play, safeties, two-way shots, kicking and banking."}
+];
 
 const DRILLS = [
-  { id:"stop", name:"Stop-shot ladder", phase:"warm", focus:"Is your stroke delivering the cue straight?",
+  { id:"stop", name:"Stop-shot ladder", tag:"Stroke", focus:"Is your stroke delivering the cue straight?",
     rungs:[ {label:"1 diamond", cb:[6,3]}, {label:"2 diamonds", cb:[5,2.5]}, {label:"3 diamonds", cb:[4,2]}, {label:"4 diamonds", cb:[3,1.5]} ],
-    ob:[7,3.5], reps:5,
+    ob:[7,3.5], reps:5, source:SRC_SQUIRT,
+    test:{rung:3, shots:5, pass:4, label:"Stop-shot test", setup:"Rung 4: cue ball 4 diamonds back"},
     setup:["Object ball on the line from the bottom-right corner pocket to the centre spot, one diamond out from the pocket.",
            "Cue ball on the same line. Start 1 diamond behind the object ball; the 3-diamond rung sits on the centre spot."],
     execution:["Stop shot: hit below centre so the cue ball is still sliding, with no spin, when it reaches the object ball.",
@@ -155,14 +198,33 @@ const DRILLS = [
               "Rolls forward: not enough low for the distance, or too soft, so the cue ball reached natural roll before contact.",
               "Comes back: too low. Raise your tip half a tip."],
     outcomes:[ {k:"stop",l:"Stopped dead",pts:1}, {k:"dl",l:"Drifted left",pts:0}, {k:"dr",l:"Drifted right",pts:0}, {k:"roll",l:"Rolled on",pts:0}, {k:"back",l:"Drew back",pts:0,wide:true} ],
+    unit:"clean stops",
     hints:{ dl:"Drifting left means the cue ball met the object ball left of full. Check your aim first. If the aim looks right, you're adding right-hand side by accident: on a maple shaft, right side squirts the cue ball left.",
             dr:"Drifting right means the cue ball met the object ball right of full. Check your aim, then look for left-hand side creeping in (it squirts the cue ball right).",
             roll:"Rolling on means the cue ball had forward roll at contact. Hit lower, or slightly firmer, for this distance.",
             back:"Drawing back means you hit lower than you needed. Raise the tip half a tip and keep the same pace." } },
 
-  { id:"long", name:"Long straight-in ladder", phase:"skill", focus:"Your problem shot: long, nearly straight pots.",
+  { id:"lag", name:"Lag to the head rail", tag:"Speed", focus:"Speed control: the same stroke length and pace, every time.",
+    rungs:[ {label:"Head string", cb:[2,2]} ], reps:5, lag:true,
+    test:{rung:0, shots:5, pass:3, label:"Speed test", setup:"Lag from the head string"},
+    setup:["Cue ball on the head string, on the centre line of the table.",
+           "No object balls. The target is the head rail behind you."],
+    execution:["Shoot straight up the table so the cue ball hits the foot rail and comes back.",
+               "Try to stop it as close to the head rail as you can without touching it.",
+               "Centre ball. Use the same backswing length every time and change only the pace.",
+               "Watch where each lag stops and adjust the next one by feel, not by adding spin."],
+    success:"The cue ball finishes within a diamond of the head rail. Within a ball-width is excellent.",
+    failures:["Decelerating into the ball: a short, jabbed stroke makes pace unpredictable. Accelerate smoothly through.",
+              "Changing backswing length and pace together. Fix the backswing and vary only the pace.",
+              "Hitting off centre: side spin changes the rebound off the foot rail and the cue ball drifts sideways."],
+    outcomes:[ {k:"ball",l:"Within a ball",pts:1}, {k:"diam",l:"Within a diamond",pts:1}, {k:"short",l:"Short",pts:0}, {k:"long",l:"Hit the head rail",pts:0} ],
+    unit:"good lags",
+    hints:{ short:"Coming up short more often than long usually means a decelerating stroke. Lengthen the follow-through rather than hitting harder.",
+            long:"Hitting the head rail means too much pace. Keep the same backswing and reduce the speed of the forward stroke." } },
+
+  { id:"long", name:"Long straight-in ladder", tag:"Potting", focus:"Your problem shot: long, nearly straight pots.",
     rungs:[ {label:"Centre spot", cb:[4,2]}, {label:"5 diamonds", cb:[3,1.5]}, {label:"Head string", cb:[2,1]} ],
-    ob:[6,3], reps:10,
+    ob:[6,3], reps:10, source:SRC_SQUIRT,
     setup:["Object ball on the corner-to-centre-spot line, two diamonds out from the bottom-right corner pocket.",
            "Cue ball further back on the same line: the centre spot, then halfway to the head string, then on the head string."],
     execution:["Full pre-shot routine on every ball. Aim standing up, then drop into the stance along that line.",
@@ -175,12 +237,14 @@ const DRILLS = [
               "Chin not over the cue. With a dominant right eye, your chin usually sits slightly left of the cue so that eye is over it.",
               "Accidental side spin: even a few millimetres off centre squirts the cue ball off line on a maple shaft over this distance."],
     outcomes:[ {k:"made",l:"Made",pts:1,wide:true}, {k:"ml",l:"Missed left",pts:0}, {k:"mr",l:"Missed right",pts:0} ],
+    unit:"long straight-ins",
     hints:{ ml:"The object ball went left of the pocket, so the cue ball hit it right of full. Usual causes: the stroke crossing your body left to right, or left-hand side squirting the cue ball right. Freeze on the finish and see where the tip ends.",
             mr:"The object ball went right of the pocket, so the cue ball hit it left of full. Usual causes: the stroke swinging out right to left, or right-hand side squirting the cue ball left. Freeze on the finish and see where the tip ends." } },
 
-  { id:"rail", name:"Frozen-rail ladder", phase:"skill", focus:"Your problem shot: balls on the rail.",
+  { id:"rail", name:"Frozen-rail ladder", tag:"Potting", focus:"Your problem shot: balls on the rail.",
     rungs:[ {label:"1 diamond out", ob:[7,4-BR], cb:[5,3]}, {label:"2 diamonds out", ob:[6,4-BR], cb:[4,3]}, {label:"3 diamonds out", ob:[5,4-BR], cb:[3,3]} ],
     reps:10,
+    test:{rung:1, shots:10, pass:7, label:"Frozen-rail test", setup:"Rung 2: object ball 2 diamonds out"},
     setup:["Object ball frozen to the bottom long rail: 1, then 2, then 3 diamonds from the bottom-right corner pocket.",
            "Cue ball one diamond off the same rail, two diamonds behind the object ball."],
     execution:["Aim so the cue ball touches the cushion and the object ball at the same moment.",
@@ -191,12 +255,13 @@ const DRILLS = [
               "Too much of the hit goes into the cushion, so the object ball bounces off the rail.",
               "Using side to 'help it along' on a maple shaft. Leave the side out until the plain shot is reliable."],
     outcomes:[ {k:"made",l:"Made",pts:1,wide:true}, {k:"jaws",l:"Rattled in jaws",pts:0}, {k:"off",l:"Came off the rail",pts:0}, {k:"other",l:"Other miss",pts:0,wide:true} ],
+    unit:"rail balls",
     hints:{ jaws:"Rattling in the jaws means too much pace. A ball travelling along the rail meets the pocket's far point, and speed shrinks the pocket. Play it to only just reach the pocket.",
             off:"Coming off the rail means too much of the hit drove the object ball into the cushion and it rebounded. Aim to touch cushion and ball together, at a softer pace." } },
 
-  { id:"near", name:"Near-rail cut", phase:"skill", focus:"Balls just off the rail, where the pocket is effectively smaller.",
+  { id:"near", name:"Near-rail cut", tag:"Potting", focus:"Balls just off the rail, where the pocket is effectively smaller.",
     rungs:[ {label:"From centre spot", ob:[6,4-BR-2*BR-0.02], cb:[4,2]}, {label:"From head spot", ob:[6,4-BR-2*BR-0.02], cb:[2,2]} ],
-    reps:10,
+    reps:10, source:SRC_THROW,
     setup:["Object ball one ball-width off the bottom long rail, two diamonds from the bottom-right corner pocket.",
            "Cue ball on the centre spot (about a 35° cut). Second rung: head spot."],
     execution:["Pick the contact point on the object ball before you get down, then commit.",
@@ -207,10 +272,11 @@ const DRILLS = [
               "Missing wide of the pocket: overcut (too thin).",
               "Too firm: a ball arriving along the rail at pace bounces off the far pocket point."],
     outcomes:[ {k:"made",l:"Made",pts:1,wide:true}, {k:"thick",l:"Hit rail first (too full)",pts:0}, {k:"thin",l:"Missed wide (too thin)",pts:0} ],
+    unit:"near-rail cuts",
     hints:{ thick:"Hitting the rail first means you undercut it. That's the most common cut miss, and slow-speed throw adds to it. Aim a touch thinner.",
             thin:"Missing wide means you overcut it. Aim a touch fuller and keep the pace the same each time, so the throw stays the same too." } },
 
-  { id:"three", name:"Three-ball run", phase:"position", focus:"Position play: angle, side of the ball, speed.",
+  { id:"three", name:"Three-ball run", tag:"Position", focus:"Position play: angle, side of the ball, speed.",
     rungs:[], random:true, reps:5,
     setup:["Tap Shuffle for a layout, or roll three balls by hand into the foot half of the table.",
            "Ball in hand anywhere for the first shot."],
@@ -223,33 +289,49 @@ const DRILLS = [
               "Ending on the wrong side of the next ball, which forces a cut toward the rail.",
               "Crossing the line of the next shot at speed, so any speed error leaves no shot."],
     outcomes:[ {k:"r3",l:"Ran all 3",pts:1,wide:true}, {k:"r2",l:"Ran 2",pts:2/3}, {k:"r1",l:"Ran 1",pts:1/3}, {k:"r0",l:"Ran 0",pts:0,wide:true} ],
+    unit:"three-ball runs",
     hints:{ r1:"Most runs end after the first ball. Spend longer on the first shot: choose the ball and the cue ball's finishing spot together.",
             r0:"Missing the first ball with ball in hand means the shot setup was rushed. Give yourself an easy angle, not a straight-in." } },
 
-  { id:"test", name:"Ten from the head string", phase:"test", focus:"Benchmark. Same shot every session, so the score is comparable.",
+  { id:"test", name:"Ten from the head string", tag:"Benchmark", focus:"Benchmark. Same shot every session, so the score is comparable.",
     rungs:[ {label:"10 shots", cb:[2,1]} ], ob:[6,3], reps:10,
+    test:{rung:0, shots:10, pass:7, label:"Ten from the head string", setup:"4-diamond straight-in"},
     setup:["Object ball two diamonds out from the bottom-right corner pocket, on the line to the centre spot.",
            "Cue ball on the head string, on the same line. That's a 4-diamond (about 50 in) straight-in."],
     execution:["Ten shots, full routine every time, stop shot or soft follow.",
                "No practice shots first. The test is the first ten you hit.",
-               "Log every miss direction, then tap Save set."],
+               "Log every miss direction, then tap Save."],
     success:"Your score out of 10. Track the trend, not single sessions.",
     failures:["Rushing the last few shots. Every shot gets the same routine.",
-              "Changing technique mid-test. Save the experiments for Phase 2."],
+              "Changing technique mid-test. Save the experiments for practice."],
     outcomes:[ {k:"made",l:"Made",pts:1,wide:true}, {k:"ml",l:"Missed left",pts:0}, {k:"mr",l:"Missed right",pts:0} ],
+    unit:"benchmark pots",
     hints:null }
 ];
 DRILLS.find(d=>d.id==="test").hints = DRILLS.find(d=>d.id==="long").hints;
 const byId = Object.fromEntries(DRILLS.map(d=>[d.id,d]));
+const TEST_DRILLS = DRILLS.filter(d=>d.test);
+const MILESTONES = [25,50,100,250,500,1000,2500,5000];
 
-const PHASES = [
-  {k:"warm", name:"Warm-up and stroke check", pct:.15},
-  {k:"skill", name:"Problem shots: long straight-ins and rail balls", pct:.40},
-  {k:"position", name:"Position play", pct:.30},
-  {k:"test", name:"Benchmark", pct:.15}
-];
+const TEMPLATES = {
+  30:{name:"Maintenance", blocks:[
+    {name:"Calibration", min:10, drills:["stop","lag"]},
+    {name:"Problem shots", min:12, drills:["long","rail","near"]},
+    {name:"Short pattern run", min:5, drills:["three"]},
+    {name:"Scored benchmark", min:3, drills:["test"]} ]},
+  60:{name:"Skill and patterns", blocks:[
+    {name:"Warm-up and stroke check", min:10, drills:["stop","lag"]},
+    {name:"Core technical work: problem shots", min:20, drills:["long","rail","near"]},
+    {name:"Connected play", min:20, drills:["three"]},
+    {name:"Benchmark and tier tests", min:10, drills:["test","stop","rail","lag"]} ]},
+  90:{name:"Mastery and pressure", blocks:[
+    {name:"Stroke and pre-shot routine audit", min:15, drills:["stop","lag"]},
+    {name:"Two weakness drills", min:25, drills:["long","rail","near"]},
+    {name:"Pattern problems", min:30, drills:["three"]},
+    {name:"Pressure: all tier tests", min:20, drills:["test","stop","rail","lag"]} ]}
+};
 
-/* ---------- storage helpers (per-device conveniences only) ---------- */
+/* ---------- storage helpers (per-device conveniences, and the store when no account store exists) ---------- */
 const LS = {
   get(k,f){ try{ const v=localStorage.getItem("pp:"+k); return v==null?f:JSON.parse(v);}catch{ return f; } },
   set(k,v){ try{ localStorage.setItem("pp:"+k, JSON.stringify(v)); }catch{} }
@@ -260,15 +342,18 @@ const state = {
   minutes: LS.get("minutes",60),
   drill: null,
   rung: {},
-  tally: LS.get("tally",{}),   // drillId -> {counts:{}, log:[]}
+  mode: {},           // drillId -> "practice" | "test"
+  tally: LS.get("tally",{}),
   layout: null,
   sets: [], dbStatus: "loading", localSets: LS.get("localSets",[]),
-  lastHint: null, saveMsg: null,
-  timer: null // {phaseIdx, endsAt, remaining, running}
+  marks: LS.get("marks",{}), // drillId -> pass mark override
+  lastHint: null, saveMsg: null, copyMsg: null, testResult: null,
+  timer: null
 };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
+const localDay = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 
 /* ---------- table diagram ---------- */
 function tableSVG(d, rungIdx){
@@ -293,6 +378,14 @@ function tableSVG(d, rungIdx){
     const cols=["var(--ob)","var(--b2)","var(--b3)"];
     lay.forEach((p,i)=>{ g+= ball(p[0],p[1],cols[i], i===0?"1":"", false); if(i>0) g+=`<text x="${px(p[0])}" y="${py(p[1])+2.6}" font-size="7" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif">${i+1}</text>`; });
     g+=`<text x="${px(1)}" y="${py(2)}" font-size="9" text-anchor="middle" fill="var(--on-cloth)" font-family="Inter,sans-serif">ball in hand</text>`;
+  } else if(d.lag){
+    // target band: within one diamond of the head rail
+    g+=`<rect x="${R}" y="${R}" width="${S}" height="${4*S}" fill="var(--accent)" opacity=".22"/>`;
+    g+=`<text x="${px(0.5)}" y="${py(0.45)}" font-size="8" text-anchor="middle" fill="var(--on-cloth)" font-family="Inter,sans-serif">target</text>`;
+    g+=`<polyline points="${px(2)},${py(1.8)} ${px(8)-br},${py(1.8)}" fill="none" stroke="var(--cb)" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    g+=`<polyline points="${px(8)-br},${py(2.2)} ${px(0.3)},${py(2.2)}" fill="none" stroke="var(--cb)" stroke-opacity=".75" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arr)"/>`;
+    g+=`<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--cb)"/></marker></defs>`;
+    g+=ball(2,2,"var(--cb)","",false);
   } else {
     const rungs=d.rungs, ri=Math.min(rungIdx,rungs.length-1);
     rungs.forEach((r,i)=>{ if(i===ri) return; const ob=r.ob||d.ob; if(r.ob) g+=ball(ob[0],ob[1],"",null,true); g+=ball(r.cb[0],r.cb[1],"",String(i+1),true); });
@@ -316,17 +409,36 @@ function shuffleLayout(){
   return pts;
 }
 
-/* ---------- tally ---------- */
-function tallyFor(id){ return state.tally[id] || (state.tally[id] = {counts:{}, log:[]}); }
+/* ---------- scoring ---------- */
+function tallyKey(d){ return d.id + (modeOf(d)==="test" ? ":test" : ""); }
+function tallyFor(d){ const k=tallyKey(d); return state.tally[k] || (state.tally[k] = {counts:{}, log:[]}); }
+function modeOf(d){ return d.test && state.mode[d.id]==="test" ? "test" : "practice"; }
 function score(d, t){
   const shots = t.log.length; if(!shots) return {shots:0, pts:0, pct:0};
   const pts = t.log.reduce((s,k)=> s + (d.outcomes.find(o=>o.k===k)?.pts||0), 0);
   return {shots, pts, pct: pts/shots};
 }
+function successes(d, counts){ return d.outcomes.filter(o=>o.pts===1).reduce((a,o)=>a+(+(counts||{})[o.k]||0),0); }
 function topMiss(d, counts){
   let best=null, n=0;
   d.outcomes.forEach(o=>{ if(o.pts<1 && (counts[o.k]||0)>n){ n=counts[o.k]; best=o.k; } });
   return best && d.hints && d.hints[best] ? {k:best, n, text:d.hints[best]} : null;
+}
+function passMark(d){ const m=state.marks[d.id]; return Number.isFinite(m) ? m : d.test.pass; }
+function volume(d){ return allSets().filter(s=>s.drill===d.id).reduce((a,s)=>a+successes(d,s.counts),0); }
+function nextMilestone(v){ return MILESTONES.find(m=>m>v) || (Math.ceil((v+1)/5000)*5000); }
+
+/* Tier tests: only counted attempts (first of the day), last 5; 3 passes = passed */
+function testStatus(d){
+  const att = allSets().filter(s=>s.drill===d.id && s.test && s.counted!==false).slice(-5);
+  const marks = att.map(s=> successes(d,s.counts) >= passMark(d));
+  const passes = marks.filter(Boolean).length;
+  return {att, marks, passes, passed: passes>=3};
+}
+function tierInfo(){
+  const st = TEST_DRILLS.map(d=>({d, ...testStatus(d)}));
+  const done = st.filter(x=>x.passed).length;
+  return {tier: done===st.length ? 2 : 1, st, done, total: st.length};
 }
 
 /* ---------- db ---------- */
@@ -338,38 +450,56 @@ async function initDb(){
   db.collection("sets").orderBy("at","asc").onSnapshot(snap=>{
     state.sets = snap.docs.map(doc=>({id:doc.id, ...doc.data()}));
     if(!snap.metadata.fromCache){ clearTimeout(t); state.dbStatus="ok"; }
-    if(state.tab==="progress") render(); else renderStatus();
+    render();
   }, err=>{ clearTimeout(t); state.dbStatus = err && err.code==="revoked" ? "off" : "error"; render(); });
+  db.doc("settings/passmarks").onSnapshot(snap=>{
+    if(snap.exists){ const m=snap.data()||{}; const clean={}; Object.keys(m).forEach(k=>{ if(byId[k] && Number.isFinite(+m[k])) clean[k]=+m[k]; }); state.marks=clean; LS.set("marks",clean); render(); }
+  }, ()=>{});
 }
 function allSets(){ return state.dbStatus==="off" ? state.localSets : state.sets; }
 
 async function saveSet(d){
-  const t = tallyFor(d.id); const sc = score(d,t);
+  const isTest = modeOf(d)==="test";
+  const t = tallyFor(d); const sc = score(d,t);
   if(!sc.shots) return;
-  const rung = d.random ? "Random layout" : d.rungs[Math.min(state.rung[d.id]||0, d.rungs.length-1)].label;
-  const row = { drill:d.id, rung, at:new Date().toISOString(), shots:sc.shots, score:Math.round(sc.pct*1000)/1000, counts:{...t.counts} };
+  const ri = isTest ? d.test.rung : Math.min(state.rung[d.id]||0, Math.max(d.rungs.length-1,0));
+  const rung = d.random ? "Random layout" : d.rungs[ri].label;
+  const day = localDay();
+  const row = { drill:d.id, rung, at:new Date().toISOString(), day, shots:sc.shots, score:Math.round(sc.pct*1000)/1000, counts:{...t.counts} };
+  if(isTest){
+    const already = allSets().some(s=>s.drill===d.id && s.test && s.counted!==false && s.day===day);
+    row.test = true; row.counted = !already; row.passMark = passMark(d);
+  }
   const hint = topMiss(d, t.counts);
   state.saveMsg = "Saving…"; render();
   try{
-    if(db){ await db.collection("sets").add(row); state.saveMsg = "Set saved."; }
-    else { state.localSets.push(row); LS.set("localSets", state.localSets); state.saveMsg = "Set saved on this phone."; }
-    state.tally[d.id] = {counts:{}, log:[]}; LS.set("tally", state.tally);
+    if(db){ await db.collection("sets").add(row); }
+    else { state.localSets.push(row); LS.set("localSets", state.localSets); }
+    state.saveMsg = isTest ? null : (db ? "Set saved." : "Set saved on this phone.");
+    state.tally[tallyKey(d)] = {counts:{}, log:[]}; LS.set("tally", state.tally);
     state.lastHint = hint ? {drill:d.id, ...hint} : null;
+    if(isTest){
+      const made = successes(d,row.counts), ok = made >= row.passMark;
+      state.testResult = {drill:d.id, made, shots:row.shots, ok, counted:row.counted, mark:row.passMark};
+    }
   }catch(e){
     state.saveMsg = e && e.code==="invalid_argument" ? "Couldn't save: this view doesn't have permission to save sets. Open the page as its owner." :
-                    e && e.code==="quota_exceeded" ? "Couldn't save: storage is full." : "Couldn't save. Check your connection and tap Save set again.";
+                    e && e.code==="quota_exceeded" ? "Couldn't save: storage is full." : "Couldn't save. Check your connection and tap Save again.";
   }
   render();
+}
+async function setMark(d, v){
+  v = Math.max(1, Math.min(d.test.shots, v));
+  state.marks = {...state.marks, [d.id]: v}; LS.set("marks", state.marks); render();
+  if(db){ try{ await db.doc("settings/passmarks").set({...state.marks}); }catch{} }
 }
 
 /* ---------- timer ---------- */
 let wake=null, tick=null;
-function phaseMinutes(total){
-  const m = PHASES.map(p=>Math.round(total*p.pct)); m[3] += total - m.reduce((a,b)=>a+b,0); return m;
-}
+function tpl(){ return TEMPLATES[state.minutes] || TEMPLATES[60]; }
 async function startPhase(i){
-  const mins = phaseMinutes(state.minutes)[i];
-  state.timer = {phaseIdx:i, remaining:mins*60, endsAt:Date.now()+mins*60000, running:true, done:false};
+  const blocks = tpl().blocks; const mins = blocks[i].min;
+  state.timer = {phaseIdx:i, blocks, remaining:mins*60, endsAt:Date.now()+mins*60000, running:true, done:false};
   try{ wake = await navigator.wakeLock?.request("screen"); }catch{ wake=null; }
   runTick(); renderTimer();
 }
@@ -387,8 +517,8 @@ function renderTimer(){
   if(!t){ el.hidden=true; return; }
   el.hidden=false; el.classList.toggle("done", t.done);
   const mm=String(Math.floor(t.remaining/60)).padStart(2,"0"), ss=String(t.remaining%60).padStart(2,"0");
-  const p=PHASES[t.phaseIdx], next=PHASES[t.phaseIdx+1];
-  el.innerHTML = `<span class="t num">${mm}:${ss}</span><span class="lbl">${t.done ? (next ? `Time's up. Next: Phase ${t.phaseIdx+2}, ${esc(next.name.toLowerCase())}.` : "Session complete. Save your benchmark set.") : `Phase ${t.phaseIdx+1}: ${esc(p.name)}`}</span>`+
+  const p=t.blocks[t.phaseIdx], next=t.blocks[t.phaseIdx+1];
+  el.innerHTML = `<span class="t num">${mm}:${ss}</span><span class="lbl">${t.done ? (next ? `Time's up. Next: ${esc(next.name.toLowerCase())}.` : "Session complete. See your summary on the Progress tab.") : `Block ${t.phaseIdx+1}: ${esc(p.name)}`}</span>`+
     (t.done ? (next?`<button id="tnext">Start next</button>`:"") : `<button id="tpause">${t.running?"Pause":"Resume"}</button>`)+`<button id="tstop" aria-label="Stop timer">✕</button>`;
   $("#tpause")?.addEventListener("click",()=>{ if(t.running){ t.running=false; } else { t.endsAt=Date.now()+t.remaining*1000; t.running=true; runTick(); } renderTimer(); });
   $("#tnext")?.addEventListener("click",()=>startPhase(t.phaseIdx+1));
@@ -396,59 +526,142 @@ function renderTimer(){
 }
 
 /* ---------- views ---------- */
+function tierCard(compact){
+  const ti = tierInfo(), T = TIERS[ti.tier-1];
+  let h = `<div class="panel tier"><div class="head"><div><span class="tag">Your tier</span><h2>Tier ${T.n}: ${esc(T.name)}</h2></div><b class="num">${ti.done}/${ti.total}</b></div>
+    <div class="ladder">${TIERS.map(x=>`<span class="${x.n<ti.tier?"done":x.n===ti.tier?"on":""}">T${x.n}</span>`).join("")}</div>
+    <p class="muted">${esc(T.focus)}</p>`;
+  if(ti.tier===1){
+    h += `<p class="status">Pass all ${ti.total} tier tests to move up. Each test needs 3 passes in your last 5 attempts, one counted attempt a day.</p>`;
+    if(!compact){
+      ti.st.forEach(x=>{
+        const t=x.d.test;
+        h += `<div class="test"><span class="tn">${esc(t.label)}</span>
+          <div class="ticks" aria-label="${x.passes} passes in last ${x.att.length} attempts">${[0,1,2,3,4].map(i=> i<x.marks.length ? `<i class="${x.marks[i]?"p":"f"}"></i>` : `<i></i>`).join("")}</div>
+          <span class="ts">${esc(t.setup)}. Pass: ${passMark(x.d)}/${t.shots}. ${x.passed?"Passed.":`${x.passes} of 3 passes.`}</span></div>`;
+      });
+    } else {
+      h += `<div class="actions"><button class="btn" data-tabgo="progress">See tier tests</button></div>`;
+    }
+  } else {
+    h += `<div class="note pass">All Tier 1 tests passed. Tier 2 drills (tangent line, 30° rule, draw) are the next release.</div>`;
+  }
+  return h + `</div>`;
+}
 function viewSession(){
-  const mins = phaseMinutes(state.minutes);
-  let h = `<div class="panel"><div class="scoreline"><h2>Today's session</h2></div>
+  const T = tpl();
+  let h = tierCard(true) + `<div class="panel"><div class="scoreline"><h2>Today's session</h2><span class="tag">${esc(T.name)}</span></div>
     <div class="seg" role="group" aria-label="Session length">${[30,60,90].map(m=>`<button class="chip" data-min="${m}" aria-pressed="${state.minutes===m}">${m} min</button>`).join("")}</div>
-    <p class="muted">Built around your misses on long straight-ins and balls on the rail. Start each phase's timer when you begin it.</p></div>
+    <p class="muted">Built around your misses on long straight-ins and balls on the rail. Start each block's timer when you begin it.</p></div>
     <div class="panel">`;
-  PHASES.forEach((p,i)=>{
-    const ds = DRILLS.filter(d=>d.phase===p.k);
-    h += `<div class="phase"><div class="mins num">${mins[i]}<small>min</small></div>
-      <div class="body"><span class="tag">Phase ${i+1}</span><span class="pname">${esc(p.name)}</span>
-      <div class="links">${ds.map(d=>`<button class="linkbtn" data-open="${d.id}">${esc(d.name)}</button>`).join("")}</div></div>
+  T.blocks.forEach((p,i)=>{
+    h += `<div class="phase"><div class="mins num">${p.min}<small>min</small></div>
+      <div class="body"><span class="tag">Block ${i+1}</span><span class="pname">${esc(p.name)}</span>
+      <div class="links">${p.drills.map(id=>`<button class="linkbtn" data-open="${id}">${esc(byId[id].name)}</button>`).join("")}</div></div>
       <button class="startbtn" data-phase="${i}">Start</button></div>`;
   });
   h += `</div>`;
   return h;
 }
 function viewDrills(){
-  const tags={warm:"Warm-up",skill:"Problem shots",position:"Position",test:"Benchmark"};
-  return `<div class="list">${DRILLS.map(d=>`<button class="drillrow" data-open="${d.id}"><span class="meta"><b>${esc(d.name)}</b><span>${esc(d.focus)}</span></span><span class="tag">${tags[d.phase]}</span></button>`).join("")}</div>`;
+  return `<div class="list">${DRILLS.map(d=>{ const v=volume(d);
+    return `<button class="drillrow" data-open="${d.id}"><span class="meta"><b>${esc(d.name)}</b><span>${esc(d.focus)}</span></span><span class="side"><span class="tag">${esc(d.tag)}${d.test?" · test":""}</span><span class="status num">${v} ${esc(d.unit)}</span></span></button>`; }).join("")}</div>`;
+}
+function volumeBlock(d){
+  const v = volume(d), next = nextMilestone(v), prev = [...MILESTONES].reverse().find(m=>m<=v) || 0;
+  const pct = Math.max(2, Math.min(100, Math.round((v-prev)/(next-prev)*100)));
+  return `<div class="vol"><div class="row"><span><b class="num">${v}</b> ${esc(d.unit)}</span><span class="muted num">next milestone ${next}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
 }
 function viewDrill(d){
-  const t = tallyFor(d.id), sc = score(d,t), ri = Math.min(state.rung[d.id]||0, Math.max(d.rungs.length-1,0));
+  const isTest = modeOf(d)==="test";
+  const t = tallyFor(d), sc = score(d,t);
+  const ri = isTest ? d.test.rung : Math.min(state.rung[d.id]||0, Math.max(d.rungs.length-1,0));
   const hint = state.lastHint && state.lastHint.drill===d.id ? state.lastHint : null;
-  const target = d.reps;
+  const target = isTest ? d.test.shots : d.reps;
+  const full = isTest && t.log.length >= d.test.shots;
+  const day = localDay();
+  const countedToday = isTest && allSets().some(s=>s.drill===d.id && s.test && s.counted!==false && s.day===day);
+  const tr = state.testResult && state.testResult.drill===d.id ? state.testResult : null;
   let h = `<button class="back" data-back>← All drills</button>
-  <div class="panel"><div><span class="tag">${esc(PHASES.find(p=>p.k===d.phase).name)}</span><h2>${esc(d.name)}</h2></div>
+  <div class="panel"><div><span class="tag">${esc(d.tag)}</span><h2>${esc(d.name)}</h2></div>
     <p class="muted">${esc(d.focus)}</p>
+    ${volumeBlock(d)}
     ${tableSVG(d, ri)}
-    <div class="legend"><span><i style="background:var(--cb)"></i>Cue ball</span><span><i style="background:var(--ob)"></i>Object ball</span>${d.random?"":`<span><i style="background:transparent;border-style:dashed"></i>Other rungs</span>`}<span>Pocket: bottom right</span></div>
-    ${d.random ? `<div class="actions"><button class="btn" id="shuffle">Shuffle layout</button></div>` :
+    <div class="legend"><span><i style="background:var(--cb)"></i>Cue ball</span>${d.lag?`<span><i style="background:var(--accent)"></i>Target zone</span>`:`<span><i style="background:var(--ob)"></i>Object ball</span>`}${d.random||d.lag||isTest||d.rungs.length<2?"":`<span><i style="background:transparent;border-style:dashed"></i>Other rungs</span>`}${d.lag?"":`<span>Pocket: bottom right</span>`}</div>
+    ${d.test ? `<div class="mode" role="group" aria-label="Mode"><button data-mode="practice" aria-pressed="${!isTest}">Practice</button><button data-mode="test" aria-pressed="${isTest}">Tier test</button></div>` : ""}
+    ${isTest ? `<p class="status">Test: ${esc(d.test.setup)}, ${d.test.shots} shots, pass ${passMark(d)}/${d.test.shots}. ${countedToday?"You've already done today's counted attempt, so this one is practice.":"Your first attempt today counts toward your tier."}</p>` :
+      d.random ? `<div class="actions"><button class="btn" id="shuffle">Shuffle layout</button></div>` :
       d.rungs.length>1 ? `<div class="seg" role="group" aria-label="Rung">${d.rungs.map((r,i)=>`<button class="chip" data-rung="${i}" aria-pressed="${i===ri}">${i+1}. ${esc(r.label)}</button>`).join("")}</div>` : ""}
     <div class="spec">
       <section><h3>Setup</h3><ul>${d.setup.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></section>
       <section><h3>Success</h3><p>${esc(d.success)}</p></section>
       <details><summary>Execution</summary><ul>${d.execution.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></details>
       <details><summary>Common failure modes</summary><ul>${d.failures.map(s=>`<li>${esc(s)}</li>`).join("")}</ul></details>
+      ${d.source?`<p class="source">${esc(d.source)}</p>`:""}
     </div>
   </div>
   <div class="panel">
-    <div class="scoreline"><h3>Tally</h3><span class="big num">${d.random ? `${t.log.length}/${target} racks` : `${t.counts[d.outcomes[0].k]||0}/${sc.shots}`}</span></div>
-    <div class="pad">${d.outcomes.map(o=>`<button class="${o.pts===1?"ok":""} ${o.wide?"wide":""}" data-hit="${o.k}"><span class="n num">${t.counts[o.k]||0}</span><span class="l">${esc(o.l)}</span></button>`).join("")}</div>
-    <p class="status">${d.random?`Target: ${target} racks.`:`Target: ${target} shots per rung.`} ${sc.shots?`Score ${Math.round(sc.pct*100)}%.`:""}</p>
-    <div class="actions"><button class="btn" id="undo" ${t.log.length?"":"disabled"}>Undo</button><button class="btn" id="clear" ${t.log.length?"":"disabled"}>Clear</button><button class="btn primary" id="save" ${t.log.length?"":"disabled"}>Save set</button></div>
+    <div class="scoreline"><h3>${isTest?"Test tally":"Tally"}</h3><span class="big num">${d.random ? `${t.log.length}/${target} racks` : `${successes(d,t.counts)}/${isTest?target:sc.shots}`}</span></div>
+    <div class="pad">${d.outcomes.map(o=>`<button class="${o.pts===1?"ok":""} ${o.wide?"wide":""}" data-hit="${o.k}" ${full?"disabled":""}><span class="n num">${t.counts[o.k]||0}</span><span class="l">${esc(o.l)}</span></button>`).join("")}</div>
+    <p class="status">${isTest ? (full ? "All shots logged. Tap Save test." : `${t.log.length} of ${target} shots logged.`) : `${d.random?`Target: ${target} racks.`:`Target: ${target} shots per rung.`} ${sc.shots?`Score ${Math.round(sc.pct*100)}%.`:""}`}</p>
+    <div class="actions"><button class="btn" id="undo" ${t.log.length?"":"disabled"}>Undo</button><button class="btn" id="clear" ${t.log.length?"":"disabled"}>Clear</button><button class="btn primary" id="save" ${(isTest?full:t.log.length)?"":"disabled"}>${isTest?"Save test":"Save set"}</button></div>
     ${state.saveMsg?`<p class="status" role="status">${esc(state.saveMsg)}</p>`:""}
+    ${tr?`<div class="note ${tr.ok?"pass":"hint"}" role="status"><b>${tr.ok?"Pass":"Not a pass"}: ${tr.made}/${tr.shots}</b> (pass mark ${tr.mark}). ${tr.counted?"Counted toward your tier.":"Saved as practice; only your first attempt today counts."}</div>`:""}
     ${hint?`<div class="note hint"><b>Most common miss last set: ${esc(d.outcomes.find(o=>o.k===hint.k).l.toLowerCase())} (${hint.n}).</b><br>${esc(hint.text)}</div>`:""}
   </div>`;
   return h;
 }
+
+/* Performance Log Summary for one day */
+function daySummary(day){
+  const sets = allSets().filter(s=>(s.day || String(s.at).slice(0,10))===day);
+  if(!sets.length) return null;
+  const drills = [...new Set(sets.map(s=>s.drill))].filter(id=>byId[id]);
+  const done = drills.map(id=>{ const d=byId[id], ds=sets.filter(s=>s.drill===id);
+    const shots=ds.reduce((a,s)=>a+(+s.shots||0),0), ok=ds.reduce((a,s)=>a+successes(d,s.counts),0);
+    return {d, shots, ok, pct: shots? ok/shots : 0}; });
+  const tests = sets.filter(s=>s.test && byId[s.drill]).map(s=>{ const d=byId[s.drill], m=successes(d,s.counts);
+    return `${d.test.label} ${m}/${s.shots}${m>=(s.passMark||passMark(d))?" (pass)":""}${s.counted===false?" practice":""}`; });
+  let worst=null;
+  drills.forEach(id=>{ const d=byId[id]; const c={}; sets.filter(s=>s.drill===id).forEach(s=>Object.entries(s.counts||{}).forEach(([k,v])=>{c[k]=(c[k]||0)+(+v||0);}));
+    const m=topMiss(d,c); if(m && (!worst || m.n>worst.n)) worst={...m, d}; });
+  const skill = done.filter(x=>!["three"].includes(x.d.id)).sort((a,b)=>a.pct-b.pct)[0];
+  const unpassed = tierInfo().st.filter(x=>!x.passed).map(x=>x.d.test.label);
+  const rec = [];
+  if(skill && skill.pct<0.7) rec.push(`More work on ${skill.d.name.toLowerCase()} (${Math.round(skill.pct*100)}% today).`);
+  if(worst) rec.push(`Fix first: ${worst.d.outcomes.find(o=>o.k===worst.k).l.toLowerCase()} on ${worst.d.name.toLowerCase()}.`);
+  if(unpassed.length) rec.push(`Tier tests still to pass: ${unpassed.join(", ")}.`);
+  if(!rec.length) rec.push("Keep the same plan and push the ladders back a rung.");
+  return {
+    day, done, tests,
+    bottleneck: worst ? `${worst.d.outcomes.find(o=>o.k===worst.k).l} on ${worst.d.name} (${worst.n}). ${worst.text}` : "No clear miss pattern today.",
+    next: rec.join(" ")
+  };
+}
+function summaryText(s){
+  return [`Performance log ${s.day}`,
+    `Drills: ${s.done.map(x=>`${x.d.name} ${x.ok}/${x.shots}`).join("; ")}`,
+    `Tests: ${s.tests.length?s.tests.join("; "):"none"}`,
+    `Bottleneck: ${s.bottleneck}`,
+    `Next session: ${s.next}`].join("\n");
+}
 function viewProgress(){
   const sets = allSets();
   const status = {loading:"Loading your saved sets…", slow:"Can't reach your saved sets yet. They'll appear when the connection returns.", error:"Couldn't load saved sets. Reopen the page to try again.", off:"Scores are saved on this phone. Tap Copy scores and paste them to your coach to get your next session.", ok:""}[state.dbStatus];
-  if(!sets.length) return `${status?`<p class="status">${esc(status)}</p>`:""}<div class="panel"><h2>No sets saved yet</h2><p class="muted">Open a drill, tap the result of each shot, then tap <b>Save set</b>. Your scores and miss directions build up here, session by session.</p><div class="actions"><button class="btn primary" data-tabgo="drills">Go to drills</button></div></div>`;
   let h = status?`<p class="status">${esc(status)}</p>`:"";
+  h += tierCard(false);
+  if(!sets.length) return h + `<div class="panel"><h2>No sets saved yet</h2><p class="muted">Open a drill, tap the result of each shot, then tap <b>Save set</b>. Your scores, success counts and miss directions build up here, session by session.</p><div class="actions"><button class="btn primary" data-tabgo="drills">Go to drills</button></div></div>`;
+  const today = daySummary(localDay());
+  if(today){
+    h += `<div class="panel summary"><div class="scoreline"><h2>Today's summary</h2><span class="tag">Performance log</span></div><dl>
+      <dt>Drills</dt><dd>${today.done.map(x=>`${esc(x.d.name)} <b class="num">${x.ok}/${x.shots}</b>`).join("<br>")}</dd>
+      <dt>Tests</dt><dd>${today.tests.length?today.tests.map(esc).join("<br>"):"None today"}</dd>
+      <dt>Bottleneck</dt><dd>${esc(today.bottleneck)}</dd>
+      <dt>Next</dt><dd>${esc(today.next)}</dd></dl></div>`;
+  }
+  h += `<div class="panel"><h2>Success counts</h2>${DRILLS.map(d=>`<div class="vol"><div class="row"><span>${esc(d.name)}</span></div>${volumeBlock(d).replace('<div class="vol">','<div>')}</div>`).join("")}</div>`;
+  h += `<div class="panel"><h2>Pass marks</h2><p class="muted">Raise a mark if a test feels easy; lower it if it's out of reach for now.</p>
+    ${TEST_DRILLS.map(d=>`<div class="scoreline"><span>${esc(d.test.label)}</span><span class="markedit"><button data-mark="${d.id}" data-delta="-1" aria-label="Lower pass mark">−</button><b class="num">${passMark(d)}/${d.test.shots}</b><button data-mark="${d.id}" data-delta="1" aria-label="Raise pass mark">+</button></span></div>`).join("")}</div>`;
   DRILLS.forEach(d=>{
     const ds = sets.filter(s=>s.drill===d.id);
     if(!ds.length) return;
@@ -463,19 +676,33 @@ function viewProgress(){
       <div class="misses">${d.outcomes.filter(o=>totals[o.k]).map(o=>`<span>${esc(o.l)}: <b class="num">${totals[o.k]}</b></span>`).join("")}</div>
       ${hint?`<div class="note hint">${esc(hint.text)}</div>`:""}</div>`;
   });
-  h += `<div class="panel"><h2>Send to your coach</h2><p class="muted">Copies every saved set as text, ready to paste into a chat.</p>
+  h += `<div class="panel"><h2>Send to your coach</h2><p class="muted">Copies today's performance log and every saved set as text, ready to paste into a chat.</p>
     <div class="actions"><button class="btn primary" id="copyscores">Copy scores</button></div>
     ${state.copyMsg?`<p class="status" role="status">${esc(state.copyMsg)}</p>`:""}
     <textarea id="copybox" readonly rows="6" hidden style="width:100%;font:12px/1.4 ui-monospace,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea></div>`;
   return h;
 }
+function bars(sets){
+  const W=320,H=90,pad=18,bw=(W-pad-8)/10;
+  let g=`<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores of the last ${sets.length} sets">`;
+  [0,50,100].forEach(v=>{ const y=8+(H-22)*(1-v/100); g+=`<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${pad-4}" y="${y+3}" font-size="9" text-anchor="end" fill="var(--muted)" font-family="Inter,sans-serif">${v}</text>`; });
+  sets.forEach((s,i)=>{ const v=Math.max(0,Math.min(1,+s.score||0)), h=(H-22)*v, x=pad+6+i*bw, y=8+(H-22)-h;
+    g+=`<rect x="${x}" y="${y}" width="${bw-6}" height="${Math.max(h,1)}" rx="2" fill="${i===sets.length-1?"var(--accent)":"var(--muted)"}" opacity="${i===sets.length-1?1:.45}"/>`; });
+  g+=`<text x="${W}" y="${H-2}" font-size="9" text-anchor="end" fill="var(--muted)" font-family="Inter,sans-serif">oldest → newest</text>`;
+  return g+`</svg>`;
+}
 function scoresText(){
-  const lines = ["Pool Practice scores"];
+  const lines = [];
+  const today = daySummary(localDay());
+  if(today){ lines.push(summaryText(today), ""); }
+  const ti = tierInfo();
+  lines.push(`Tier ${ti.tier}. Tests passed ${ti.done}/${ti.total}: ${ti.st.map(x=>`${x.d.test.label} ${x.passes}/3`).join(", ")}`, "");
+  lines.push("All sets");
   allSets().forEach(s=>{
     const d = byId[s.drill]; if(!d) return;
-    const made = d.outcomes.filter(o=>o.pts===1).reduce((a,o)=>a+(+(s.counts||{})[o.k]||0),0);
+    const made = successes(d, s.counts);
     const misses = d.outcomes.filter(o=>o.pts<1 && (s.counts||{})[o.k]).map(o=>`${o.l} ${s.counts[o.k]}`).join(", ");
-    lines.push(`${String(s.at).slice(0,10)} | ${d.name} (${s.rung||""}) | ${made}/${s.shots} = ${Math.round((+s.score||0)*100)}%${misses?` | ${misses}`:""}`);
+    lines.push(`${String(s.day||s.at).slice(0,10)} | ${d.name}${s.test?" [test"+(s.counted===false?", practice":"")+"]":""} (${s.rung||""}) | ${made}/${s.shots} = ${Math.round((+s.score||0)*100)}%${misses?` | ${misses}`:""}`);
   });
   return lines.join("\n");
 }
@@ -483,15 +710,6 @@ async function copyScores(){
   const text = scoresText();
   try{ await navigator.clipboard.writeText(text); state.copyMsg="Copied. Paste it into your chat with your coach."; render(); }
   catch{ state.copyMsg="Couldn't copy automatically. The text is selected below: tap Copy."; render(); const box=$("#copybox"); box.hidden=false; box.value=text; box.focus(); box.select(); }
-}
-function bars(sets){
-  const W=320,H=90,pad=18,n=Math.max(sets.length,1),bw=(W-pad-8)/10;
-  let g=`<svg class="bars" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores of the last ${sets.length} sets">`;
-  [0,50,100].forEach(v=>{ const y=8+(H-22)*(1-v/100); g+=`<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${pad-4}" y="${y+3}" font-size="9" text-anchor="end" fill="var(--muted)" font-family="Inter,sans-serif">${v}</text>`; });
-  sets.forEach((s,i)=>{ const v=Math.max(0,Math.min(1,+s.score||0)), h=(H-22)*v, x=pad+6+i*bw, y=8+(H-22)-h;
-    g+=`<rect x="${x}" y="${y}" width="${bw-6}" height="${Math.max(h,1)}" rx="2" fill="${i===sets.length-1?"var(--accent)":"var(--muted)"}" opacity="${i===sets.length-1?1:.45}"/>`; });
-  g+=`<text x="${W}" y="${H-2}" font-size="9" text-anchor="end" fill="var(--muted)" font-family="Inter,sans-serif">oldest → newest</text>`;
-  return g+`</svg>`;
 }
 
 function renderStatus(){ if(state.tab==="progress") render(); }
@@ -507,21 +725,24 @@ function render(){
 document.querySelector(".tabs").addEventListener("click",e=>{
   const b=e.target.closest("button[data-tab]"); if(!b) return;
   if(b.dataset.tab==="drills" && state.tab==="drills") state.drill=null;
-  state.tab=b.dataset.tab; LS.set("tab",state.tab); state.saveMsg=null; render(); window.scrollTo(0,0);
+  state.tab=b.dataset.tab; LS.set("tab",state.tab); state.saveMsg=null; state.copyMsg=null; render(); window.scrollTo(0,0);
 });
 $("#main").addEventListener("click",e=>{
   const el=e.target.closest("button"); if(!el) return;
   if(el.dataset.min){ state.minutes=+el.dataset.min; LS.set("minutes",state.minutes); render(); return; }
   if(el.dataset.phase){ startPhase(+el.dataset.phase); return; }
-  if(el.dataset.open){ state.tab="drills"; state.drill=el.dataset.open; state.saveMsg=null; state.lastHint=null; render(); window.scrollTo(0,0); return; }
+  if(el.dataset.open){ state.tab="drills"; state.drill=el.dataset.open; state.saveMsg=null; state.lastHint=null; state.testResult=null; render(); window.scrollTo(0,0); return; }
   if(el.id==="copyscores"){ copyScores(); return; }
-  if(el.dataset.tabgo){ state.tab=el.dataset.tabgo; state.drill=null; render(); return; }
+  if(el.dataset.mark){ const d=byId[el.dataset.mark]; setMark(d, passMark(d) + (+el.dataset.delta)); return; }
+  if(el.dataset.tabgo){ state.tab=el.dataset.tabgo; state.drill=null; render(); window.scrollTo(0,0); return; }
   if(el.hasAttribute("data-back")){ state.drill=null; render(); return; }
   if(el.dataset.rung){ state.rung[state.drill]=+el.dataset.rung; render(); return; }
   const d = state.drill && byId[state.drill]; if(!d) return;
-  if(el.dataset.hit){ const t=tallyFor(d.id); t.log.push(el.dataset.hit); t.counts[el.dataset.hit]=(t.counts[el.dataset.hit]||0)+1; LS.set("tally",state.tally); state.saveMsg=null; state.lastHint=null; render(); return; }
-  if(el.id==="undo"){ const t=tallyFor(d.id); const k=t.log.pop(); if(k){ t.counts[k]--; if(!t.counts[k]) delete t.counts[k]; } LS.set("tally",state.tally); render(); return; }
-  if(el.id==="clear"){ state.tally[d.id]={counts:{},log:[]}; LS.set("tally",state.tally); render(); return; }
+  if(el.dataset.mode){ state.mode[d.id]=el.dataset.mode; state.saveMsg=null; state.testResult=null; state.lastHint=null; render(); return; }
+  if(el.dataset.hit){ const t=tallyFor(d); if(modeOf(d)==="test" && t.log.length>=d.test.shots) return;
+    t.log.push(el.dataset.hit); t.counts[el.dataset.hit]=(t.counts[el.dataset.hit]||0)+1; LS.set("tally",state.tally); state.saveMsg=null; state.lastHint=null; state.testResult=null; render(); return; }
+  if(el.id==="undo"){ const t=tallyFor(d); const k=t.log.pop(); if(k){ t.counts[k]--; if(!t.counts[k]) delete t.counts[k]; } LS.set("tally",state.tally); render(); return; }
+  if(el.id==="clear"){ state.tally[tallyKey(d)]={counts:{},log:[]}; LS.set("tally",state.tally); render(); return; }
   if(el.id==="save"){ saveSet(d); return; }
   if(el.id==="shuffle"){ state.layout=shuffleLayout(); render(); return; }
 });
