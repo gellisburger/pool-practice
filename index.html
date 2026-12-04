@@ -6,7 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pool Practice">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0f1214">
+<meta name="color-scheme" content="dark">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
 </head>
 <body>
@@ -17,22 +19,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout: one phone-width column; sticky tab bar; each drill is a panel with a scaled 9ft table diagram and a big-button tally pad */
+/* Colourway: Night hall (v0.2.1). Dark only by choice: charcoal hall, electric-blue cloth, 3-ball red accent, pearl diamonds */
 :root{
-  --bg:#eef2f4; --surface:#ffffff; --ink:#14212b; --muted:#5a6a75; --line:#d3dce1;
-  --cloth:#1f5f8b; --cloth-edge:#184d72; --rail:#4a3427; --pocket:#0d1114; --on-cloth:rgba(255,255,255,.78);
-  --accent:#b7790f; --accent-ink:#ffffff; --good:#25804f; --bad:#b8443a; --soft:#e3eaee;
+  --bg:#0f1214; --surface:#181c1f; --ink:#e8edf0; --muted:#93a0a8; --line:#2a3035;
+  --cloth:#0a6ebd; --cloth-edge:#085a9a; --rail:#262a2e; --pocket:#05070a; --on-cloth:rgba(255,255,255,.8); --diamond:#c9ced2;
+  --accent:#d23b2f; --accent-ink:#ffffff; --good:#4cbc80; --bad:#e8a33d; --soft:#20262a;
   --cb:#f6f3ea; --ob:#f1c232; --b2:#2b62c9; --b3:#d2452f;
   --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0e161b; --surface:#16212a; --ink:#e5edf1; --muted:#93a4ae; --line:#26353f;
-  --cloth:#1c5880; --cloth-edge:#154462; --rail:#33241b; --pocket:#05080a;
-  --accent:#e3a73a; --accent-ink:#16110a; --good:#4cbc80; --bad:#e46a5e; --soft:#1e2b35; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0e161b; --surface:#16212a; --ink:#e5edf1; --muted:#93a4ae; --line:#26353f;
-  --cloth:#1c5880; --cloth-edge:#154462; --rail:#33241b; --pocket:#05080a;
-  --accent:#e3a73a; --accent-ink:#16110a; --good:#4cbc80; --bad:#e46a5e; --soft:#1e2b35; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -158,7 +154,7 @@ details ul{margin-top:8px}
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><h1>Pool Practice</h1><small>8-ball · 9ft table · v0.2</small></div>
+    <div class="brand"><h1>Pool Practice</h1><small>8-ball · 9ft table · v0.2.1</small></div>
     <div class="tabs" role="tablist">
       <button id="tab-session" role="tab" data-tab="session">Session</button>
       <button id="tab-drills" role="tab" data-tab="drills">Drills</button>
@@ -365,8 +361,8 @@ function tableSVG(d, rungIdx){
   g += `<rect x="${R}" y="${R}" width="${2*S}" height="${4*S}" fill="var(--on-cloth)" opacity=".06"/>`;
   g += `<line x1="${px(2)}" y1="${R}" x2="${px(2)}" y2="${py(4)}" stroke="var(--on-cloth)" stroke-opacity=".25" stroke-width="1"/>`;
   [[2,2],[4,2],[6,2]].forEach(([x,y])=>{ g+=`<circle cx="${px(x)}" cy="${py(y)}" r="1.6" fill="var(--on-cloth)" opacity=".6"/>`; });
-  for(let x=1;x<8;x++){ if(x===4) continue; g+=`<circle cx="${px(x)}" cy="${R/2}" r="1.8" fill="var(--accent)"/><circle cx="${px(x)}" cy="${H-R/2}" r="1.8" fill="var(--accent)"/>`; }
-  for(let y=1;y<4;y++){ g+=`<circle cx="${R/2}" cy="${py(y)}" r="1.8" fill="var(--accent)"/><circle cx="${W-R/2}" cy="${py(y)}" r="1.8" fill="var(--accent)"/>`; }
+  for(let x=1;x<8;x++){ if(x===4) continue; g+=`<circle cx="${px(x)}" cy="${R/2}" r="1.8" fill="var(--diamond)"/><circle cx="${px(x)}" cy="${H-R/2}" r="1.8" fill="var(--diamond)"/>`; }
+  for(let y=1;y<4;y++){ g+=`<circle cx="${R/2}" cy="${py(y)}" r="1.8" fill="var(--diamond)"/><circle cx="${W-R/2}" cy="${py(y)}" r="1.8" fill="var(--diamond)"/>`; }
   [[R,R],[W-R,R],[R,H-R],[W-R,H-R]].forEach(([x,y])=>{ g+=`<circle cx="${x}" cy="${y}" r="9.5" fill="var(--pocket)"/>`; });
   g+=`<circle cx="${px(4)}" cy="${R-3}" r="8.5" fill="var(--pocket)"/><circle cx="${px(4)}" cy="${H-R+3}" r="8.5" fill="var(--pocket)"/>`;
   const ball=(x,y,fill,label,ghost)=> ghost
